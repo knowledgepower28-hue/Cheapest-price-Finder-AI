@@ -45,7 +45,7 @@ def compare_prices(req: SearchRequest):
     Example: "cheapest ashirwad ata 5 kilo" -> "Aashirvaad Shudh Chakki Atta 5kg"
     """
     norm_response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.8-flash",
         contents=clean_prompt,
     )
     clean_query = norm_response.text.strip()
@@ -100,7 +100,7 @@ def compare_prices(req: SearchRequest):
     """
 
     ai_eval = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.8-flash",
         contents=filter_prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json"
