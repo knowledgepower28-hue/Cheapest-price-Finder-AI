@@ -23,11 +23,11 @@ SERPAPI_KEY = os.getenv("SERPAPI_KEY", "").strip()
 
 client = genai.Client(api_key=GEMINI_API_KEY)
 
-# Fallback chain prevents 503 high-demand spikes from breaking searches
+# High-throughput primary model first to avoid 503 demand spikes on gemini-3.8-flash
 GEMINI_MODELS = [
-    "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
-    "gemini-3.6-flash",
+    "gemini-4-hydrogen",
+    "gemini-3.8-flash",
 ]
 
 
@@ -82,7 +82,7 @@ def compare_prices(req: CompareRequest):
             detail="Missing GEMINI_API_KEY or SERPAPI_KEY in Render Environment Variables.",
         )
 
-    # Step 1: Extract clean product search query via Gemini (with fallback)
+    # Step 1: Extract clean product search query via Gemini
     clean_query = req.query.strip()
     try:
         intent_prompt = (
@@ -168,7 +168,7 @@ def compare_prices(req: CompareRequest):
     all_results = formatted_results + qc_results
     all_results.sort(key=lambda x: x["numeric_price"])
 
-    # Step 3: Generate short AI buying recommendation (with graceful fallback)
+    # Step 3: Generate short AI buying recommendation
     if not all_results:
         summary = f"No live listings found for '{clean_query}'. Try simplifying the product name or weight."
     else:
