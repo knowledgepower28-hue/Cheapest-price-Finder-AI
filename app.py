@@ -1,10 +1,9 @@
 import os
-import json
 import re
 import requests
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 app = FastAPI()
@@ -34,6 +33,37 @@ def parse_price(price_str: str) -> float:
         return float(cleaned) if cleaned else float("inf")
     except ValueError:
         return float("inf")
+
+
+def query_serpapi_shopping(clean_query: str, user_location: str) -> dict:
+    # Try city-level location first (strip neighborhood like 'Indirapuram, '), then fall back to 'India'
+    candidates = []
+    loc = (user_location or "").strip()
+    if loc and loc.lower() != "india":
+        parts = [p.strip() for p in loc.split(",") if p.strip()]
+        if len(parts) >= 3:
+            candidates.append(", ".join(parts[-3:]))  # e.g. "Ghaziabad, Uttar Pradesh, India"
+        candidates.append(loc)
+    candidates.append("India")
+
+    last_data = {}
+    for candidate_loc in dict.fromkeys(candidates):
+        params = {
+            "engine": "google_shopping",
+            "q": clean_query,
+            "location": candidate_loc,
+            "google_domain": "google.co.in",
+            "gl": "in",
+            "hl": "en",
+            "api_key": SERPAPI_KEY,
+        }
+        resp = requests.get("https://serpapi.com/search.json", params=params, timeout=12)
+        data = resp.json()
+        if "error" not in data:
+            return data
+        last_data = data
+        print(f"[SerpApi location retry] '{candidate_loc}' -> {data.get('error')}")
+    return last_data
 
 
 def quick_ai_summary(query: str, location: str, top_deals: list) -> str:
@@ -80,35 +110,43 @@ def health():
 def compare_prices(req: CompareRequest):
     clean_query = req.query.strip()
     if not SERPAPI_KEY:
-        return JSONResponse(
-            status_code=500,
-            content={"detail": "SERPAPI_KEY is missing in Render Environment Variables."},
-        )
-
-    # 1. Single fast Google Shopping India call via SerpApi
-    serp_params = {
-        "engine": "google_shopping",
-        "q": clean_query,
-        "location": req.location or "India",
-        "gl": "in",
-        "hl": "en",
-        "api_key": SERPAPI_KEY,
-    }
+        msg = "SERPAPI_KEY is missing in Render Environment Variables."
+        return {
+            "query": clean_query,
+            "clean_query": clean_query,
+            "search_query": clean_query,
+            "summary": msg,
+            "ai_summary": msg,
+            "results": [],
+            "deals": [],
+        }
 
     try:
-        resp = requests.get("https://serpapi.com/search.json", params=serp_params, timeout=10)
-        data = resp.json()
+        data = query_serpapi_shopping(clean_query, req.location)
     except Exception as e:
-        return JSONResponse(
-            status_code=502,
-            content={"detail": f"SerpApi connection error: {str(e)}"},
-        )
+        msg = f"SerpApi connection error: {str(e)}"
+        return {
+            "query": clean_query,
+            "clean_query": clean_query,
+            "search_query": clean_query,
+            "summary": msg,
+            "ai_summary": msg,
+            "results": [],
+            "deals": [],
+        }
 
     if "error" in data:
-        return JSONResponse(
-            status_code=400,
-            content={"detail": f"SerpApi error: {data['error']}"},
-        )
+        msg = f"SerpApi Error: {data['error']}"
+        print(f"[SerpApi Error] {msg}")
+        return {
+            "query": clean_query,
+            "clean_query": clean_query,
+            "search_query": clean_query,
+            "summary": msg,
+            "ai_summary": msg,
+            "results": [],
+            "deals": [],
+        }
 
     results = []
     for item in data.get("shopping_results", [])[:15]:
@@ -125,12 +163,12 @@ def compare_prices(req: CompareRequest):
             "is_quick_commerce": False,
         })
 
-    # Optional lightweight quick-commerce lookup only when checked
     if req.include_quick_commerce:
         try:
             qc_params = {
                 "engine": "google",
                 "q": f"{clean_query} price blinkit zepto instamart",
+                "google_domain": "google.co.in",
                 "gl": "in",
                 "hl": "en",
                 "num": 4,
