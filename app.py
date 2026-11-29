@@ -17,6 +17,7 @@ app.add_middleware(
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "").strip()
+MISSING_PRICE_SORT = 999999999.0
 
 
 class CompareRequest(BaseModel):
@@ -27,22 +28,21 @@ class CompareRequest(BaseModel):
 
 def parse_price(price_str: str) -> float:
     if not price_str:
-        return float("inf")
+        return MISSING_PRICE_SORT
     cleaned = re.sub(r"[^\d.]", "", str(price_str))
     try:
-        return float(cleaned) if cleaned else float("inf")
+        return float(cleaned) if cleaned else MISSING_PRICE_SORT
     except ValueError:
-        return float("inf")
+        return MISSING_PRICE_SORT
 
 
 def query_serpapi_shopping(clean_query: str, user_location: str) -> dict:
-    # Try city-level location first (strip neighborhood like 'Indirapuram, '), then fall back to 'India'
     candidates = []
     loc = (user_location or "").strip()
     if loc and loc.lower() != "india":
         parts = [p.strip() for p in loc.split(",") if p.strip()]
         if len(parts) >= 3:
-            candidates.append(", ".join(parts[-3:]))  # e.g. "Ghaziabad, Uttar Pradesh, India"
+            candidates.append(", ".join(parts[-3:]))
         candidates.append(loc)
     candidates.append("India")
 
@@ -62,7 +62,6 @@ def query_serpapi_shopping(clean_query: str, user_location: str) -> dict:
         if "error" not in data:
             return data
         last_data = data
-        print(f"[SerpApi location retry] '{candidate_loc}' -> {data.get('error')}")
     return last_data
 
 
@@ -137,7 +136,6 @@ def compare_prices(req: CompareRequest):
 
     if "error" in data:
         msg = f"SerpApi Error: {data['error']}"
-        print(f"[SerpApi Error] {msg}")
         return {
             "query": clean_query,
             "clean_query": clean_query,
@@ -201,6 +199,11 @@ def compare_prices(req: CompareRequest):
             pass
 
     results.sort(key=lambda x: x["numeric_price"])
+
+    # Convert sentinel sort value to None so JSON serialization always succeeds
+    for r in results:
+        if r["numeric_price"] >= MISSING_PRICE_SORT:
+            r["numeric_price"] = None
 
     if not results:
         summary = f"No exact matches found for '{clean_query}'. Try simpler keywords."
