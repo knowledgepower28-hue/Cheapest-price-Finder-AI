@@ -3,72 +3,85 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PriceKhoj AI — Find Lowest Price Across Apps</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Cheapest Price Finder AI • India</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #f8fafc; color: #0f172a; padding: 20px 16px 48px; }
+    .container { max-width: 640px; margin: 0 auto; }
+    .badge { display: inline-block; background: #dcfce7; color: #166534; font-weight: 600; font-size: 13px; padding: 5px 12px; border-radius: 999px; }
+    .header { text-align: center; margin-bottom: 22px; }
+    h1 { font-size: 28px; margin: 12px 0 8px; line-height: 1.2; }
+    .subtitle { color: #64748b; font-size: 15px; margin: 0; }
+    .card-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); }
+    label { display: block; font-size: 12px; font-weight: 700; color: #475569; letter-spacing: 0.04em; margin-bottom: 6px; }
+    input[type="text"] { width: 100%; padding: 13px 14px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 16px; margin-bottom: 14px; outline: none; }
+    input[type="text"]:focus { border-color: #059669; }
+    .checkbox-row { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: #475569; margin-bottom: 16px; cursor: pointer; }
+    .checkbox-row input { margin-top: 3px; width: 17px; height: 17px; accent-color: #2563eb; }
+    button { width: 100%; background: #059669; color: #fff; border: none; border-radius: 12px; padding: 15px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+    .summary-box { display: none; margin-top: 18px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 14px; padding: 14px 16px; font-size: 15px; line-height: 1.45; font-weight: 500; }
+    .results-list { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .deal-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .deal-card.best { border: 2px solid #059669; background: #f0fdf4; }
+    .deal-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .thumb { width: 54px; height: 54px; object-fit: contain; border-radius: 8px; background: #fff; border: 1px solid #e2e8f0; flex-shrink: 0; }
+    .deal-info { min-width: 0; }
+    .store-tag { display: inline-block; font-size: 12px; font-weight: 700; color: #059669; margin-bottom: 3px; }
+    .best-pill { background: #059669; color: #fff; font-size: 10px; padding: 2px 7px; border-radius: 999px; margin-left: 6px; text-transform: uppercase; }
+    .deal-title { font-size: 14px; font-weight: 600; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .deal-delivery { font-size: 12px; color: #64748b; margin-top: 3px; }
+    .deal-right { text-align: right; flex-shrink: 0; }
+    .price { font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
+    .buy-btn { display: inline-block; background: #0f172a; color: #fff; text-decoration: none; font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 8px; }
+    .empty-msg { text-align: center; color: #64748b; margin-top: 20px; font-size: 15px; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
-  <div class="max-w-2xl w-full mx-auto px-4 py-8">
-    <!-- Header -->
-    <div class="text-center mb-8">
-      <span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-3 py-1 rounded-full">AI Price Comparison • India</span>
-      <h1 class="text-3xl font-extrabold text-slate-900 mt-3">Find the Lowest Price Instantly</h1>
-      <p class="text-slate-500 mt-2 text-sm">Ask in plain English or Hinglish. AI compares platforms and finds where it's cheapest.</p>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="badge">AI Price Comparison • India</span>
+      <h1>Find the Lowest Price Instantly</h1>
+      <p class="subtitle">Ask in plain English or Hinglish. AI compares platforms and finds where it's cheapest.</p>
     </div>
 
-    <!-- Search Card -->
-    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 mb-6">
-      <div class="mb-3">
-        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Your City / Area / Pin Code</label>
-        <input id="location" type="text" value="Indirapuram, Ghaziabad, Uttar Pradesh, India"
-          class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500" />
-      </div>
+    <div class="card-box">
+      <label for="location">YOUR CITY / AREA / PIN CODE</label>
+      <input type="text" id="location" value="Indirapuram, Ghaziabad, Uttar Pradesh, India" />
 
-      <div class="mb-3">
-        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">What do you want to buy?</label>
-        <input id="query" type="text" placeholder="e.g., Aashirvaad Shudh Chakki Atta 5kg or iPhone 15 128GB"
-          class="w-full px-4 py-3 text-base border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-500"
-          onkeypress="if(event.key === 'Enter') searchPrice()" />
-      </div>
+      <label for="query">WHAT DO YOU WANT TO BUY?</label>
+      <input type="text" id="query" placeholder="e.g. Aashirvaad Atta 10kg, iPhone 15, Amul Butter 500g" value="Aashirvaad atta 10kg" />
 
-      <label class="flex items-center gap-2 text-xs text-slate-600 mb-4 cursor-pointer">
-        <input id="quickComm" type="checkbox" checked class="rounded text-emerald-600 focus:ring-emerald-500" />
-        Include Quick-Commerce (Blinkit & Zepto — takes ~10–15s extra for live local stock)
+      <label class="checkbox-row">
+        <input type="checkbox" id="quickCommerce" checked />
+        <span>Include Quick-Commerce (Blinkit &amp; Zepto — takes ~10–15s extra for live local stock)</span>
       </label>
 
-      <button onclick="searchPrice()" id="searchBtn"
-        class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl transition">
-        Compare All Platforms
-      </button>
+      <button id="searchBtn" onclick="comparePrices()">Compare All Platforms</button>
     </div>
 
-    <!-- Loading State -->
-    <div id="loading" class="hidden text-center py-8">
-      <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-emerald-500 border-t-transparent"></div>
-      <p class="text-sm text-slate-600 mt-3">AI is scanning platforms & matching exact product variants...</p>
-    </div>
-
-    <!-- Results Section -->
-    <div id="results" class="hidden space-y-4">
-      <div id="aiSummary" class="bg-emerald-50 border border-emerald-200 text-emerald-900 p-4 rounded-xl text-sm font-medium"></div>
-      <div id="offersList" class="space-y-3"></div>
-    </div>
+    <div id="summaryBox" class="summary-box"></div>
+    <div id="resultsContainer" class="results-list"></div>
   </div>
 
-  <!-- Affiliate Disclosure Footer -->
-  <footer class="text-center text-[11px] text-slate-400 py-4 px-4">
-    Disclosure: Some outbound store links may earn us a small affiliate commission at no extra cost to you.
-  </footer>
-
   <script>
-    async function searchPrice() {
+    async function comparePrices() {
       const query = document.getElementById("query").value.trim();
-      const location = document.getElementById("location").value.trim();
-      const include_quick_commerce = document.getElementById("quickComm").checked;
-      if (!query) return alert("Please enter a product name!");
+      const location = document.getElementById("location").value.trim() || "India";
+      const include_quick_commerce = document.getElementById("quickCommerce").checked;
+      const btn = document.getElementById("searchBtn");
+      const summaryBox = document.getElementById("summaryBox");
+      const resultsContainer = document.getElementById("resultsContainer");
 
-      document.getElementById("loading").classList.remove("hidden");
-      document.getElementById("results").classList.add("hidden");
-      document.getElementById("searchBtn").disabled = true;
+      if (!query) {
+        alert("Please enter a product name first.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Comparing Live Prices...";
+      summaryBox.style.display = "none";
+      resultsContainer.innerHTML = "";
 
       try {
         const res = await fetch("/api/compare", {
@@ -78,43 +91,49 @@
         });
         const data = await res.json();
 
-        document.getElementById("aiSummary").innerText = "✨ " + (data.summary || `Results for ${data.clean_query}`);
-        const list = document.getElementById("offersList");
-        list.innerHTML = "";
+        const summaryText = data.summary || data.ai_summary || "";
+        if (summaryText) {
+          summaryBox.textContent = "✨ " + summaryText;
+          summaryBox.style.display = "block";
+        }
 
-        if (!data.offers || data.offers.length === 0) {
-          list.innerHTML = `<p class="text-center text-slate-500 py-4">No exact matches found. Try simpler keywords.</p>`;
-        } else {
-          data.offers.forEach((item, index) => {
-            const isBest = index === 0;
-            list.innerHTML += `
-              <div class="bg-white p-4 rounded-xl border ${isBest ? 'border-emerald-500 ring-2 ring-emerald-100' : 'border-slate-200'} flex items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                  <img src="${item.thumbnail || ''}" class="w-14 h-14 object-contain rounded bg-slate-100 p-1" />
-                  <div>
-                    ${isBest ? '<span class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">Lowest Price</span>' : ''}
-                    <h3 class="font-bold text-slate-900 text-base mt-0.5">${item.store}</h3>
-                    <p class="text-xs text-slate-500 line-clamp-1">${item.title}</p>
-                    <p class="text-[11px] text-slate-400 mt-0.5">${item.delivery}</p>
+        const items = data.results || data.deals || data.comparisons || [];
+        if (!items.length) {
+          resultsContainer.innerHTML = `<p class="empty-msg">No exact matches found. Try simpler keywords.</p>`;
+          return;
+        }
+
+        resultsContainer.innerHTML = items.map((item, idx) => {
+          const isBest = idx === 0 && item.numeric_price !== null;
+          const imgHtml = item.thumbnail
+            ? `<img class="thumb" src="${item.thumbnail}" alt="" loading="lazy" />`
+            : "";
+          return `
+            <div class="deal-card ${isBest ? "best" : ""}">
+              <div class="deal-left">
+                ${imgHtml}
+                <div class="deal-info">
+                  <div class="store-tag">
+                    ${item.source || item.platform || "Store"}
+                    ${isBest ? '<span class="best-pill">Lowest</span>' : ""}
                   </div>
-                </div>
-                <div class="text-right shrink-0">
-                  <div class="text-lg font-extrabold text-slate-900">${item.price_text}</div>
-                  <a href="${item.link}" target="_blank" rel="noopener noreferrer"
-                    class="inline-block mt-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
-                    Buy Now →
-                  </a>
+                  <div class="deal-title">${item.title || query}</div>
+                  <div class="deal-delivery">${item.delivery || "Online Delivery"}</div>
                 </div>
               </div>
-            `;
-          });
-        }
-        document.getElementById("results").classList.remove("hidden");
+              <div class="deal-right">
+                <div class="price">${item.price || "Check Store"}</div>
+                <a class="buy-btn" href="${item.link || "#"}" target="_blank" rel="noopener noreferrer">Buy Now →</a>
+              </div>
+            </div>
+          `;
+        }).join("");
       } catch (err) {
-        alert("Something went wrong. Check your API keys or server console.");
+        summaryBox.textContent = "⚠️ Network error while fetching prices. Please try again.";
+        summaryBox.style.display = "block";
       } finally {
-        document.getElementById("loading").classList.add("hidden");
-        document.getElementById("searchBtn").disabled = false;
+        btn.disabled = false;
+        btn.textContent = "Compare All Platforms";
       }
     }
   </script>
